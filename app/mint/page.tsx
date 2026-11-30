@@ -6,7 +6,7 @@ import { MintShop } from "@/components/MintShop";
 import { CROCARD_SUPPLY, HOLDER_TIERS } from "@/data/holder-tiers";
 import type { Rarity } from "@/engine/types";
 import { RARITIES, RULES } from "@/engine/types";
-import { COPIES, HASH, SEED, TOKENS } from "@/lib/provenance";
+import { COPIES, HASH, ODDS, SEED, TOKENS } from "@/lib/provenance";
 import { cx } from "@/lib/cx";
 import { priceHolding } from "@/lib/revenue";
 import { RARITY } from "@/lib/rarity";
@@ -36,7 +36,7 @@ export default function MintPage() {
 
       <div className="mt-10">
         <div>
-          <MintShop />
+          <MintShop odds={ODDS} />
 
           <p className="mt-4 text-[10px] leading-relaxed text-muted">
             The moment there is a mint, it shows up here.{" "}

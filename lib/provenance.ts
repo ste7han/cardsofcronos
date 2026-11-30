@@ -36,6 +36,24 @@ export const TOKENS: number = shuffle.tokens;
 /** Copies of every card at that rarity. */
 export const COPIES: Readonly<Record<Rarity, number>> = shuffle.copies;
 
+/**
+ * The chance that a token is of each rarity — the odds of the mint on chain.
+ *
+ * Not engine/draw.ts's PULL_WEIGHTS. Those drive the rehearsal draw in a
+ * browser; the contract draws nothing and sells tokens in the shuffled order, so
+ * what a token can be is the copies printed of each card over the whole
+ * collection. /mint showed the rehearsal table (1% mythic) for a mint whose
+ * real figure was 2.4%, and the promo picture read this — two numbers for one
+ * question. Both read this now.
+ */
+export const ODDS: Readonly<Record<Rarity, number>> = Object.fromEntries(
+  RARITIES.map((rarity) => [
+    rarity,
+    (SET.filter((card) => card.rarity === rarity).length * shuffle.copies[rarity as Rarity]) /
+      shuffle.tokens,
+  ]),
+) as Record<Rarity, number>;
+
 /** The commitment. sha256 over the sequence, published before the first sale. */
 export const HASH: string = shuffle.hash;
 

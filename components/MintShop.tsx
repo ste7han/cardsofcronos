@@ -35,15 +35,13 @@ import { useEffect, useState } from "react";
 
 import { CardsOpening } from "@/components/CardsOpening";
 import { MintOnChain } from "@/components/MintOnChain";
-import { PULL_WEIGHTS } from "@/engine/draw";
-import { RARITIES } from "@/engine/types";
+import { RARITIES, type Rarity } from "@/engine/types";
 import { MINT_OPEN, buyCards, collectionProgress, type Bought } from "@/lib/collection";
 import { DISCOUNT_CAP, MAX_PER_TX, MINT_PRICE_CRO } from "@/lib/revenue";
 import { useSession } from "@/lib/use-session";
 import { cx } from "@/lib/cx";
 import { RARITY } from "@/lib/rarity";
 
-const TOTAL_WEIGHT = RARITIES.reduce((sum, r) => sum + PULL_WEIGHTS[r], 0);
 
 /**
  * The quantities offered.
@@ -56,7 +54,16 @@ const TOTAL_WEIGHT = RARITIES.reduce((sum, r) => sum + PULL_WEIGHTS[r], 0);
  */
 const AMOUNTS = [1, 3, 5, 10, 25, MAX_PER_TX] as const;
 
-export function MintShop() {
+export function MintShop({
+  odds,
+}: {
+  /**
+   * The mint's odds on chain, from lib/provenance.ts. Handed in by the page
+   * rather than imported, because that module carries the whole 5,603-token
+   * order and this is a client component.
+   */
+  odds: Readonly<Record<Rarity, number>>;
+}) {
   // The public switch or the one wallet that gets in early. Everything below
   // reads this rather than MINT_OPEN, so the admin sees the mint as it will be
   // rather than a special version of it.
@@ -185,12 +192,12 @@ export function MintShop() {
       </div>
 
       <div className="panel mt-4 border border-line p-6">
-        <h3 className="text-[10px] tracking-[0.18em] text-faint">THE ODDS, PER CARD DRAWN</h3>
+        <h3 className="text-[10px] tracking-[0.18em] text-faint">THE ODDS, PER CARD</h3>
         <p className="mt-2 text-[11px] leading-relaxed text-muted">
-          One table, and it holds however much you already own. Every draw is against the whole set,
-          so a card you have can come out again — a second copy is something to trade, not something
-          to deck, because a deck still takes one of each. Odds that stop being true once your
-          collection fills up are not odds.
+          What a card can be was fixed before the first sale by how many copies of each card were
+          printed, so these are shares of the whole collection — the same for the first buyer and
+          the last. Every card is printed more than once, so a second copy of one you hold can come
+          out: something to trade, not to deck, because a deck still takes one of each.
         </p>
 
         <dl className="mt-4 grid grid-cols-5 gap-px border border-line bg-line">
@@ -204,7 +211,7 @@ export function MintShop() {
                 {RARITY[rarity].label}
               </dt>
               <dd className="display mt-1 text-sm tabular-nums">
-                {((PULL_WEIGHTS[rarity] / TOTAL_WEIGHT) * 100).toFixed(0)}%
+                {(odds[rarity] * 100).toFixed(1)}%
               </dd>
             </div>
           ))}

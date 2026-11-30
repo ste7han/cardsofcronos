@@ -15,7 +15,9 @@ import { describe, expect, it } from "vitest";
 import { CARDS } from "@/data/cards";
 import shuffle from "@/data/shuffle.json";
 import { RARITIES } from "@/engine/types";
-import { COPIES, HASH, SEED, TOKENS } from "@/lib/provenance";
+import { readFileSync } from "node:fs";
+
+import { COPIES, HASH, ODDS, SEED, TOKENS } from "@/lib/provenance";
 import { COPIES as DRAWN_WITH, draw } from "@/scripts/shuffle";
 
 describe("the provenance commitment", () => {
@@ -99,5 +101,26 @@ describe("the provenance commitment", () => {
       }
     }
     expect(worst).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("the odds the mint page prints", () => {
+  it("are the shares of the collection on chain", () => {
+    // The order counts it, not a weight table.
+    for (const rarity of RARITIES) {
+      const inOrder = shuffle.order.filter((id) => CARDS.find((card) => card.id === id)?.rarity === rarity).length;
+      expect(ODDS[rarity], rarity).toBeCloseTo(inOrder / TOKENS, 10);
+    }
+    expect(RARITIES.reduce((sum, rarity) => sum + ODDS[rarity], 0)).toBeCloseTo(1, 10);
+  });
+
+  it("are read from here on /mint, not from the rehearsal's weights", () => {
+    // /mint printed engine/draw.ts's PULL_WEIGHTS — 1% mythic — for a mint whose
+    // collection is 2.4% mythic.
+    const shop = readFileSync(new URL("../components/MintShop.tsx", import.meta.url), "utf8");
+    const page = readFileSync(new URL("../app/mint/page.tsx", import.meta.url), "utf8");
+    expect(shop).not.toContain("PULL_WEIGHTS");
+    expect(shop).toContain("odds[rarity]");
+    expect(page).toContain("<MintShop odds={ODDS} />");
   });
 });

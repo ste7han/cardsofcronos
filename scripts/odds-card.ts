@@ -26,7 +26,7 @@ import { chromium } from "playwright";
 import sharp from "sharp";
 
 import { RARITIES, type Rarity } from "@/engine/types";
-import { COPIES, SEED, TOKENS } from "@/lib/provenance";
+import { COPIES, ODDS, SEED, TOKENS } from "@/lib/provenance";
 import { RARITY } from "@/lib/rarity";
 import { DISCOUNT_CAP, MINT_PRICE_CRO } from "@/lib/revenue";
 import { SET } from "@/lib/set";
@@ -56,7 +56,6 @@ function tiers() {
   const project = shownProject();
   return RARITIES.map((rarity) => {
     const cards = SET.filter((card) => card.rarity === rarity);
-    const tokens = cards.length * COPIES[rarity];
     const pick = cards.find((card) => (card as { project?: string }).project === project && existsSync(resolve("public/render", `${card.id}.webp`)))!;
     return {
       rarity,
@@ -64,8 +63,9 @@ function tiers() {
       colour: RARITY[rarity].colour,
       cards: cards.length,
       copies: COPIES[rarity],
-      percent: (tokens / TOKENS) * 100,
-      oneIn: Math.round(TOKENS / tokens),
+      // The same figure /mint prints, from the same place.
+      percent: ODDS[rarity] * 100,
+      oneIn: Math.round(1 / ODDS[rarity]),
       art: pathToFileURL(resolve("public/render", `${pick.id}.webp`)).href,
     };
   });
