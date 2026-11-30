@@ -60,6 +60,7 @@
     "burn-card": "tsx scripts/burn-card.ts",
     "crooks-card": "tsx scripts/crooks-card.ts",
     "mint-money": "tsx scripts/mint-money.ts",
+    "odds-card": "tsx scripts/odds-card.ts",
     "partner-card": "tsx scripts/partner-card.ts",
     "whos-next-card": "tsx scripts/whos-next-card.ts",
     "state-of-play": "tsx scripts/state-of-play.ts",
