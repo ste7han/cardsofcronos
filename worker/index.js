@@ -58,6 +58,8 @@ const JOBS = [
   // Every minute, and silent unless the payout key is short of gas. It ran dry
   // in November 2026 and two weeks went unpaid with only this log to say so.
   { name: "gas", route: "/api/cron/gas", quiet: ['"low":false', '"toldToday":true'] },
+  // Weekly, Monday after the payout: last week's numbers, in the private room.
+  { name: "activity", route: "/api/cron/activity", soft: true, quiet: ['"tooSoon":true'] },
 ];
 
 /**
